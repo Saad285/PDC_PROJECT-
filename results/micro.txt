@@ -1,0 +1,27 @@
+# race_demo (4 threads x 5,000,000 increments)
+expected total = 20000000
+racy      : 8563139  (0.110 s)  <- lost updates
+mutex     : 20000000  (2.464 s)
+atomic    : 20000000  (0.951 s)
+partials  : 20000000  (0.001 s)  <- private accumulation, summed after join
+# false_sharing (4 threads, 1e8 increments each)
+unpadded (same cache line): 0.949 s
+padded   (64 B apart)     : 0.377 s
+slowdown from false sharing: 2.52x
+# mpi_pingpong (2 ranks, same node, shared memory transport)
+bytes,one_way_us,MB_per_s
+1,1.083,0.9
+4,0.904,4.4
+16,0.870,18.4
+64,0.886,72.2
+256,0.957,267.6
+1024,1.043,982.1
+4096,10.483,390.7
+16384,14.697,1114.8
+65536,29.243,2241.1
+262144,91.409,2867.8
+1048576,341.830,3067.5
+4194304,1459.182,2874.4
+# mpi_ring
+ranks=4 hops=8000 time_per_hop_us=1.900 (checksum 48000)
+ranks=8 hops=16000 time_per_hop_us=3.249 (checksum 448000)

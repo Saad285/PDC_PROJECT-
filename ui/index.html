@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FireGrid - Parallel Wildfire Simulation</title>
+<style>
+:root{--bg:#10151b;--panel:#18202a;--panel2:#1f2a36;--line:#2b3a4a;--tx:#e8eef4;--mut:#93a4b5;--fire:#ff5a1f;--ok:#3fbf6f;--bad:#ff5d5d;--acc:#ffb347}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,#2a1308,#10151b 60%)}
+header h1{margin:0;font-size:20px;letter-spacing:.3px}header h1 b{color:var(--fire)}header span{color:var(--mut);font-size:12.5px}
+.wrap{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px 22px;max-width:1600px;margin:auto}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}
+.sec{margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--acc)}
+label{display:block;margin:9px 0 3px;color:var(--mut);font-size:12.5px}
+input,select{width:100%;background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit}
+input[type=range]{padding:0}input[type=checkbox]{width:auto;margin-right:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:11.5px;color:var(--mut);margin-top:3px}
+button{cursor:pointer;border:0;border-radius:7px;padding:10px 14px;font:600 14px inherit;color:#fff;background:var(--fire);width:100%;margin-top:12px}
+button:hover{filter:brightness(1.1)}button.sec2{background:var(--panel2);border:1px solid var(--line);color:var(--tx)}button:disabled{opacity:.5;cursor:wait}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tab{padding:8px 14px;border-radius:7px;background:var(--panel);border:1px solid var(--line);cursor:pointer;color:var(--mut)}
+.tab.on{background:var(--fire);color:#fff;border-color:var(--fire)}
+.pane{display:none}.pane.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(300px,520px) 1fr;gap:16px}@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+canvas{image-rendering:pixelated;width:100%;max-width:560px;aspect-ratio:1;background:#000;border-radius:8px;border:1px solid var(--line);display:block}
+canvas.chart{image-rendering:auto;aspect-ratio:3/1;max-width:none}canvas.click{cursor:crosshair}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.m{background:var(--panel2);border-radius:8px;padding:9px 11px}.m small{color:var(--mut);display:block;font-size:11.5px}.m b{font-size:17px}.m b.s{font-size:12px;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.pill{padding:2px 8px;border-radius:99px;font-size:11.5px;background:var(--panel2)}
+.bar{height:10px;background:var(--fire);border-radius:5px}.bar.i{background:#5a6a7a}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ctrl{display:flex;gap:10px;align-items:center;margin-top:8px}.ctrl button{width:auto;margin:0;padding:6px 14px}.ctrl input{flex:1}
+#err{display:none;background:#3a1717;border:1px solid #7a2a2a;color:#ffb3b3;padding:10px 14px;border-radius:8px;margin-bottom:12px;word-break:break-word;white-space:pre-wrap}
+#busy{display:none;position:fixed;inset:0;background:#000a;z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:16px}
+.spin{width:46px;height:46px;border:5px solid #fff3;border-top-color:var(--fire);border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+code{background:var(--panel2);padding:2px 6px;border-radius:5px;font-size:12px;word-break:break-all}
+.note{color:var(--mut);font-size:12.5px;margin-top:10px}.cap{color:var(--mut);font-size:11.5px;margin-top:6px}
+.compass{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:170px}
+.compass button{margin:0;padding:7px 0;font-size:12px;background:var(--panel2);border:1px solid var(--line)}
+.compass button.on{background:var(--fire);border-color:var(--fire)}.compass .mid{display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--acc)}
+.dash{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
+.gauge{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:3px 0 8px}.gauge>div{height:100%}
+.sm{font-size:12px}
+</style>
+</head>
+<body>
+<div id="busy"><div class="spin"></div><div id="busytxt">Running simulation...</div></div>
+<header><h1><b>Fire</b>Grid</h1><span>Parallel &amp; distributed wildfire simulation with environmental factors &middot; sequential &middot; pthreads &middot; OpenMP &middot; MPI &middot; hybrid</span></header>
+<div class="wrap">
+<aside class="card">
+  <h3>Simulation setup</h3>
+  <label>Grid size: <b id="v_size">400</b> &times; <b id="v_size2">400</b> cells (30 m each)</label><input id="size" type="range" min="128" max="1024" step="16" value="400">
+  <label>Time steps: <b id="v_steps">150</b></label><input id="steps" type="range" min="10" max="600" step="10" value="150">
+  <div class="row2"><div><label>Random seed</label><input id="seed" type="number" value="42" min="0"></div><div></div></div>
+
+  <div class="sec">Initial fire location</div>
+  <label>Row (north &rarr; south): <b id="v_ir">50</b>%</label><input id="ir" type="range" min="3" max="97" value="50">
+  <label>Column (west &rarr; east): <b id="v_ic">38</b>%</label><input id="ic" type="range" min="3" max="97" value="38">
+  <div class="hint">Or click on the vegetation map to place the ignition point.</div>
+
+  <div class="sec">Weather</div>
+  <label>Wind speed: <b id="v_wk">25</b> km/h (0 &ndash; 100)</label><input id="wk" type="range" min="0" max="100" step="1" value="25">
+  <label>Wind direction (wind blows <u>from</u>)</label>
+  <div class="compass" id="compass"></div>
+  <label>Temperature: <b id="v_t">25</b> &deg;C (&minus;10 &ndash; 50)</label><input id="temp" type="range" min="-10" max="50" step="1" value="25">
+  <label>Relative humidity: <b id="v_rh">40</b> % (0 &ndash; 100)</label><input id="rh" type="range" min="0" max="100" step="1" value="40">
+
+  <div class="sec">Vegetation</div>
+  <label>Fuel type</label>
+  <select id="fuel"><option value="mixed">Mixed landscape (all four types)</option><option value="grass">Dry grass</option><option value="shrub">Shrubs / bushes</option><option value="forest">Normal forest</option><option value="dense">Dense forest</option></select>
+
+  <div class="sec">Parallel execution</div>
+  <label>Parallel method</label>
+  <select id="impl">
+    <option value="seq">Sequential (reference)</option>
+    <option value="pthreads">Pthreads (shared memory)</option>
+    <option value="openmp" selected>OpenMP (shared memory)</option>
+    <option value="mpi">MPI (distributed memory)</option>
+    <option value="hybrid">Hybrid MPI + OpenMP</option>
+  </select>
+  <div class="row2">
+    <div id="g_threads"><label>Threads</label><input id="threads" type="number" min="1" max="16" value="4"></div>
+    <div id="g_ranks" style="display:none"><label>MPI processes</label><input id="ranks" type="number" min="1" max="16" value="4"></div>
+  </div>
+  <div id="g_sched"><label>Scheduling</label><select id="sched"><option>dynamic</option><option>static</option><option>guided</option></select></div>
+  <div id="g_bal" style="display:none"><label>Load balancing across processes</label><select id="balance"><option value="dynamic">Dynamic (rows migrate)</option><option value="static">Static strips</option></select></div>
+  <label style="margin-top:12px"><input id="evac" type="checkbox" checked> Emergency / evacuation analysis</label>
+  <label><input id="wm" type="checkbox"> Published Alexandridis wind term (instead of cosine)</label>
+  <button id="run">&#9654; Run simulation</button>
+  <button id="cmp" class="sec2">Compare all implementations</button>
+  <div class="note">Every run launches the real C program in <code>bin/</code> with exactly these values. Maps below the animation are computed by the C code from the same rules.</div>
+</aside>
+<main>
+<div id="err"></div>
+<div class="tabs"><div class="tab on" data-t="sim">Simulation</div><div class="tab" data-t="cmpT">Compare</div><div class="tab" data-t="ens">Emergency ensemble</div><div class="tab" data-t="sys">System check</div></div>
+
+<section class="pane on" id="sim">
+  <div class="grid2">
+    <div class="card"><h3 id="ctitle">Live fire propagation</h3>
+      <canvas id="cv" width="400" height="400"></canvas>
+      <div class="ctrl"><button class="sec2" id="play">&#10073;&#10073;</button><input id="slider" type="range" min="0" max="0" value="0"><span id="stepl" class="pill">press Run</span></div>
+      <div class="legend" id="leg1"></div>
+    </div>
+    <div>
+      <div class="card"><h3>Environment</h3>
+        <div class="dash"><svg id="compassSvg" viewBox="-60 -60 120 120" width="150" height="150"></svg>
+          <div><div id="windtxt" style="font-weight:600"></div>
+          <div class="sm" style="color:var(--mut);margin-top:2px" id="windtxt2"></div>
+          <div class="sm" style="margin-top:8px">Temperature <b id="d_t"></b></div><div class="gauge"><div id="g_t" style="background:linear-gradient(90deg,#4aa3ff,#ffd400,#ff5a1f)"></div></div>
+          <div class="sm">Relative humidity <b id="d_rh"></b></div><div class="gauge"><div id="g_rh" style="background:#4aa3ff"></div></div>
+          <div class="sm">Dead-fuel moisture (EMC) <b id="d_emc"></b></div><div class="gauge"><div id="g_emc" style="background:#7bd88f"></div></div></div></div>
+        <table style="margin-top:6px"><thead><tr><th>Fuel</th><th>moisture / extinction</th><th>damping &eta;</th><th>ignition prob. with / cross / against wind</th><th>burn continue</th></tr></thead><tbody id="fuelTable"></tbody></table>
+        <div class="cap">Ignition probability per burning neighbour (flat ground, orthogonal neighbour). &eta; = 0 means the fuel is too wet to burn. Formulas: docs/environment_model.md.</div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>Results</h3><div class="cards" id="cards"><div class="m"><small>Status</small><b>Press Run</b></div></div><div class="note" id="cmdline"></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px"><h3>Maps (all computed by the C programs)</h3>
+    <div class="grid4">
+      <div><canvas id="mFuel" class="click"></canvas><div class="cap"><b>Vegetation (fuel types)</b> &middot; click to set the ignition point<div class="legend" id="leg2"></div></div></div>
+      <div><canvas id="mRisk"></canvas><div class="cap"><b>Fire-risk heatmap</b>: mean probability that a burning neighbour ignites each cell under the current weather, fuel and slope (same function as the simulation kernel)<div class="legend"><span><i style="background:#000004"></i>0</span><span><i style="background:#bc3754"></i>medium</span><span><i style="background:#fcffa4"></i>high</span></div></div></div>
+      <div><canvas id="mFinal"></canvas><div class="cap"><b>Final burned-area map</b> (from the simulation's last frame)<div class="legend" id="leg3"></div></div></div>
+      <div><canvas id="mArr"></canvas><div class="cap"><b>Fire arrival time</b> (first frame in which the cell was on fire; early = red, late = blue)<div class="legend"><span id="arrmax"></span></div></div></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h3>Fire statistics per step</h3><canvas id="chart" class="chart" width="900" height="300"></canvas>
+        <div class="legend"><span><i style="background:#ff5a1f"></i>burning cells</span><span><i style="background:#c9a36a"></i>burned cells</span></div></div>
+    <div class="card" id="rankcard"><h3>Per-worker timing (MPI processes)</h3><div id="ranks_t"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px;display:none" id="evcard"><h3>Emergency response: evacuation map</h3>
+    <div class="grid2"><div><canvas id="cvE"></canvas>
+      <div class="legend"><span><i style="background:#ffd400"></i>hazard zone (within 300 m of fire)</span><span><i style="background:#4aa3ff"></i>population</span><span><i style="background:#00a2ff;border-radius:50%"></i>shelter</span><span><i style="background:#ff00aa"></i>no route</span></div></div>
+      <div><div class="cards" id="evcards"></div><div class="note">Synthetic population and shelters; shortest routes avoid burning cells. An illustrative planning aid, not a validated evacuation model.</div></div></div></div>
+</section>
+
+<section class="pane" id="cmpT"><div class="card"><h3>All implementations on the same scenario</h3>
+  <p class="note" style="margin-top:0">Runs sequential, OpenMP (3 schedules), pthreads, MPI (static / dynamic) and hybrid with the parameters on the left (grid, steps, weather, fuel, ignition). All must report the <b>same checksum</b> (identical simulation).</p>
+  <div id="cmpout" class="note">Press &ldquo;Compare all implementations&rdquo;.</div></div></section>
+
+<section class="pane" id="ens"><div class="card"><h3>Emergency ensemble (MPI master-worker)</h3>
+  <p class="note" style="margin-top:0">Many wind/seed/horizon scenarios (original model) run in parallel by worker processes; the master hands out tasks. The map shows the percentage of scenarios in which each cell burned.</p>
+  <div class="row2" style="max-width:700px"><div><label>Scenarios</label><input id="e_tasks" type="number" value="24" min="4" max="96"></div><div><label>Grid size (each scenario)</label><input id="e_size" type="number" value="192" min="64" max="384" step="32"></div>
+  <div><label>Worker processes (+1 master)</label><input id="e_workers" type="number" value="4" min="1" max="7"></div><div><label>Task distribution</label><select id="e_mode"><option value="dynamic">Dynamic (work queue)</option><option value="static">Static blocks</option></select></div></div>
+  <button id="erun" style="max-width:300px">&#9654; Run ensemble</button>
+  <div id="eout" style="margin-top:14px"></div></div></section>
+
+<section class="pane" id="sys"><div class="card"><h3>System check</h3><div id="sysout" class="note">Checking...</div></div></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const FUELCOL={0:[141,153,166],1:[214,195,90],2:[138,168,74],3:[63,143,58],4:[31,92,44]};
+const FUELNAME={1:'Dry grass',2:'Shrubs/bushes',3:'Normal forest',4:'Dense forest'};
+const COMP=['NW','N','NE','W','','E','SW','S','SE'],DEG={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315};
+let frames=[],M=0,idx=0,timer=null,playing=true,windFrom='W',envMaps=null,envSeq=0,lastFinal=null;
+function mk(el,html,cls){el.innerHTML=html;if(cls)el.className=cls;}
+(function buildCompass(){const c=$('compass');COMP.forEach(k=>{const b=document.createElement('button');if(!k){b.className='mid';b.disabled=true;b.id='cmid';b.innerHTML='&#10148;';b.style.background='transparent';b.style.border='0';}else{b.textContent=k;b.dataset.k=k;b.onclick=()=>{windFrom=k;refreshUI();};}c.appendChild(b);});})();
+function show(id){document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===id));if(id==='sys')health();}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>show(t.dataset.t));
+function err(m){const e=$('err');e.style.display=m?'block':'none';e.textContent=m||'';}
+function busy(on,t){$('busy').style.display=on?'flex':'none';if(t)$('busytxt').textContent=t;document.querySelectorAll('button').forEach(b=>{if(b.id!=='cmid')b.disabled=on;});}
+function dec(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json();}
+function params(){return {env:true,impl:$('impl').value,threads:+$('threads').value,ranks:+$('ranks').value,sched:$('sched').value,balance:$('balance').value,
+ size:+$('size').value,steps:+$('steps').value,seed:+$('seed').value,wind_kmh:+$('wk').value,wind_from:windFrom,temp:+$('temp').value,rh:+$('rh').value,
+ fuel:$('fuel').value,ign_row:+$('ir').value,ign_col:+$('ic').value,evac:$('evac').checked,wind_model:$('wm').checked?'alexandridis':'cosine'};}
+
+function drawCompass(){const to=(DEG[windFrom]+180)%360,k=+$('wk').value,len=14+k*0.3;
+ let s='<circle r="52" fill="#1f2a36" stroke="#2b3a4a"/>';
+ [['N',0],['E',90],['S',180],['W',270]].forEach(([t,a])=>{const x=44*Math.sin(a*Math.PI/180),y=-44*Math.cos(a*Math.PI/180);s+=`<text x="${x}" y="${y+4}" text-anchor="middle" fill="#93a4b5" font-size="11">${t}</text>`;});
+ s+=`<g transform="rotate(${to})"><line x1="0" y1="${len/2}" x2="0" y2="${-len/2}" stroke="#ffb347" stroke-width="4" stroke-linecap="round"/><polygon points="0,${-len/2-9} -7,${-len/2+3} 7,${-len/2+3}" fill="#ffb347"/></g>`;
+ s+=`<text x="0" y="3" text-anchor="middle" fill="#fff" font-size="9" opacity=".0">.</text>`;$('compassSvg').innerHTML=s;
+ const toName=Object.keys(DEG).find(n=>DEG[n]===to);
+ $('windtxt').textContent='Wind '+k+' km/h from '+windFrom;$('windtxt2').textContent='arrow = direction the wind blows; pushes the fire toward '+toName;}
+function refreshUI(){
+ $('v_size').textContent=$('v_size2').textContent=$('size').value;$('v_steps').textContent=$('steps').value;$('v_wk').textContent=$('wk').value;
+ $('v_t').textContent=$('temp').value;$('v_rh').textContent=$('rh').value;$('v_ir').textContent=$('ir').value;$('v_ic').textContent=$('ic').value;
+ document.querySelectorAll('#compass button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===windFrom));
+ const mid=$('cmid');if(mid)mid.style.transform='rotate('+(((DEG[windFrom]+180)%360)-90)+'deg)';
+ $('d_t').textContent=$('temp').value+' °C';$('g_t').style.width=((+$('temp').value+10)/60*100)+'%';
+ $('d_rh').textContent=$('rh').value+' %';$('g_rh').style.width=$('rh').value+'%';
+ drawCompass();queueEnv();}
+function syncForm(){const i=$('impl').value;
+ $('g_threads').style.display=['pthreads','openmp','hybrid'].includes(i)?'':'none';$('g_ranks').style.display=['mpi','hybrid'].includes(i)?'':'none';
+ $('g_sched').style.display=['pthreads','openmp'].includes(i)?'':'none';$('g_bal').style.display=['mpi','hybrid'].includes(i)?'':'none';
+ const s=$('sched');[...s.options].forEach(o=>{o.disabled=(i==='pthreads'&&o.value==='guided');});if(i==='pthreads'&&s.value==='guided')s.value='dynamic';}
+$('impl').onchange=syncForm;
+['size','steps','wk','temp','rh','ir','ic'].forEach(k=>$(k).oninput=refreshUI);['fuel','seed','wm'].forEach(k=>$(k).onchange=refreshUI);
+
+/* ---- environment info + static maps from the C program fg_env ---- */
+let envTimer=null;function queueEnv(){clearTimeout(envTimer);envTimer=setTimeout(loadEnv,350);}
+async function loadEnv(){const my=++envSeq;try{const r=await post('/api/envinfo',params());if(my!==envSeq)return;
+ if(!r.ok){err(r.error);return;}err('');const I=r.info;
+ $('d_emc').textContent=(+I.emc).toFixed(1)+' %';$('g_emc').style.width=Math.min(100,+I.emc/30*100)+'%';
+ let h='';r.fuels.forEach(f=>{const dead=+f.eta===0;h+=`<tr><td>${f.name.replace(/_/g,' ')}</td><td>${(+f.moisture).toFixed(1)}% / ${f.mx}%</td><td class="${dead?'bad':''}">${(+f.eta).toFixed(2)}${dead?' (too wet)':''}</td><td>${(+f.p_with).toFixed(2)} / ${(+f.p_cross).toFixed(2)} / ${(+f.p_against).toFixed(2)}</td><td>${(+f.pcont).toFixed(2)}</td></tr>`;});
+ $('fuelTable').innerHTML=h;
+ if(r.maps){envMaps={size:r.maps.size,fuel:dec(r.maps.fuel),risk:dec(r.maps.risk),elev:dec(r.maps.elev)};drawFuelMap();drawRiskMap();if(!frames.length)blank();}
+}catch(e){}}
+function ignXY(S){return [Math.round(+$('ic').value*0.01*(S-1)),Math.round(+$('ir').value*0.01*(S-1))];}
+function marker(ctx,S){const [x,y]=ignXY(S),r=Math.max(4,S/45);ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1.5,S/150);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();ctx.strokeStyle='#ff5a1f';ctx.beginPath();ctx.moveTo(x-r*1.6,y);ctx.lineTo(x+r*1.6,y);ctx.moveTo(x,y-r*1.6);ctx.lineTo(x,y+r*1.6);ctx.stroke();}
+function fillImg(cv,S,fn){cv.width=cv.height=S;const ctx=cv.getContext('2d'),im=ctx.createImageData(S,S),d=im.data;for(let k=0;k<S*S;k++){const c=fn(k);d[4*k]=c[0];d[4*k+1]=c[1];d[4*k+2]=c[2];d[4*k+3]=255;}ctx.putImageData(im,0,0);return ctx;}
+function drawFuelMap(){if(!envMaps)return;const S=envMaps.size,f=envMaps.fuel;const ctx=fillImg($('mFuel'),S,k=>FUELCOL[f[k]]||[0,0,0]);marker(ctx,S);}
+function inferno(t){const s=[[0,0,4],[87,16,110],[188,55,84],[249,142,9],[252,255,164]],x=Math.max(0,Math.min(1,t))*4,i=Math.min(3,Math.floor(x)),fr=x-i;return s[i].map((v,k)=>v+(s[i+1][k]-v)*fr);}
+function drawRiskMap(){if(!envMaps)return;const S=envMaps.size,r=envMaps.risk,f=envMaps.fuel;const ctx=fillImg($('mRisk'),S,k=>f[k]===0?[30,36,44]:inferno(r[k]/255));marker(ctx,S);}
+$('mFuel').onclick=e=>{const cv=$('mFuel'),rc=cv.getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width,y=(e.clientY-rc.top)/rc.height;
+ $('ic').value=Math.max(3,Math.min(97,Math.round(x*100)));$('ir').value=Math.max(3,Math.min(97,Math.round(y*100)));refreshUI();};
+function legend(el,items){el.innerHTML=items.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');}
+const fc=n=>`rgb(${FUELCOL[n].join(',')})`;
+legend($('leg2'),[[fc(1),'dry grass'],[fc(2),'shrubs'],[fc(3),'forest'],[fc(4),'dense forest'],[fc(0),'no fuel (river/road/edge)']]);
+legend($('leg1'),[[fc(1),'dry grass'],[fc(2),'shrubs'],[fc(3),'forest'],[fc(4),'dense forest'],['#ff5a1f','burning'],['#2b2118','burned']]);
+legend($('leg3'),[['#2b2118','burned'],['#ff5a1f','still burning'],[fc(3),'unburned vegetation'],[fc(0),'no fuel']]);
+
+/* ---- playback of the real simulation frames ---- */
+function cellColor(st,k){if(st===1)return FUELCOL[0];if(st===2){const f=envMaps&&envMaps.size===M?envMaps.fuel[k]:3;return FUELCOL[f]||FUELCOL[3];}if(st===3)return [255,90,31];return [43,33,24];}
+function blank(){const S=envMaps.size,ctx=fillImg($('cv'),S,k=>FUELCOL[envMaps.fuel[k]]||[0,0,0]);marker(ctx,S);}
+function draw(i){if(!frames.length)return;idx=i;const f=frames[i];const ctx=fillImg($('cv'),M,k=>cellColor(f.px[k],k));
+ let b=0;for(let k=0;k<M*M;k++){if(f.px[k]>=3)b++;}$('stepl').textContent='step '+f.step+' - burned '+(100*b/(M*M)).toFixed(1)+'%';$('slider').value=i;}
+function startAnim(){clearInterval(timer);timer=setInterval(()=>{if(!playing||!frames.length)return;draw((idx+1)%frames.length);},110);}
+$('play').onclick=()=>{playing=!playing;$('play').innerHTML=playing?'&#10073;&#10073;':'&#9654;';};
+$('slider').oninput=()=>{playing=false;$('play').innerHTML='&#9654;';draw(+$('slider').value);};
+function drawFinal(){const f=frames[frames.length-1];fillImg($('mFinal'),M,k=>cellColor(f.px[k],k));}
+function drawArrival(){const T=new Float32Array(M*M).fill(-1);frames.forEach((f,i)=>{for(let k=0;k<M*M;k++){if(T[k]<0&&f.px[k]>=3)T[k]=f.step;}});
+ const mx=frames[frames.length-1].step;fillImg($('mArr'),M,k=>{if(T[k]<0)return envMaps&&envMaps.size===M&&envMaps.fuel[k]===0?[30,36,44]:[22,28,34];const t=T[k]/mx;
+  return [Math.round(255*(1-t)+40*t),Math.round(90*(1-t)+120*t),Math.round(31*(1-t)+255*t)];});$('arrmax').textContent='0 → step '+mx;}
+
+function card(l,v,s){return `<div class="m"><small>${l}</small><b${s?' class="s"':''}>${v}</b></div>`;}
+function chart(rows){const c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!rows.length)return;
+ const W=c.width,H=c.height,p=34;const mb=Math.max(...rows.map(r=>r[1])),md=Math.max(...rows.map(r=>r[2]))||1;
+ x.strokeStyle='#2b3a4a';x.fillStyle='#93a4b5';x.font='12px sans-serif';x.lineWidth=1;
+ for(let i=0;i<=4;i++){const y=p/2+(H-p)*i/4;x.beginPath();x.moveTo(p,y);x.lineTo(W-6,y);x.stroke();}
+ x.fillText('step 1',p,H-8);x.fillText('step '+rows[rows.length-1][0],W-70,H-8);x.fillText(mb+' burning (max)',p+4,14);x.fillText(md+' burned (max)',W-130,14);
+ function line(col,k,mx){x.strokeStyle=col;x.lineWidth=2;x.beginPath();rows.forEach((r,i)=>{const X=p+(W-p-6)*i/Math.max(1,rows.length-1),Y=H-p/2-(H-p)*r[k]/mx;i?x.lineTo(X,Y):x.moveTo(X,Y);});x.stroke();}
+ line('#c9a36a',2,md);line('#ff5a1f',1,Math.max(mb,1));}
+function renderEvac(r,img){if(!img){$('evcard').style.display='none';return;}
+ $('evcard').style.display='block';const st=dec(img.state),pop=dec(img.pop),fl=dec(img.flags);
+ const ctx=fillImg($('cvE'),M,k=>{let c=[...(FUELCOL[st[k]===1?0:2]||[0,0,0])].map(v=>v*0.55+40);if(st[k]>=3)c=st[k]===3?[255,90,31]:[43,33,24];
+  if(pop[k]>3){const a=Math.min(.85,pop[k]/200+.25);c=[c[0]*(1-a)+74*a,c[1]*(1-a)+163*a,c[2]*(1-a)+255*a];}
+  if(fl[k]&1)c=[255,212,0];if(fl[k]&4)c=[255,0,170];return c;});
+ ctx.fillStyle='#00a2ff';ctx.strokeStyle='#000';ctx.lineWidth=Math.max(1,M/200);
+ for(let k=0;k<M*M;k++){if(fl[k]&2){const y=Math.floor(k/M),x=k%M;ctx.beginPath();ctx.arc(x,y,M/55,0,7);ctx.fill();ctx.stroke();}}
+ const e=r.evac||{};$('evcards').innerHTML=card('Total population',(+e.population||0).toLocaleString())+card('Inside fire perimeter',(+e.in_fire||0).toLocaleString())+
+  card('At risk (hazard zone)',(+e.at_risk||0).toLocaleString())+card('No route to shelter',(+e.unreachable||0).toLocaleString())+card('Mean route (cells)',e.mean_route_cells)+card('Longest route (cells)',e.max_route_cells)+card('Shelters',e.shelters)+card('Hazard radius',e.hazard_radius+' cells');}
+
+$('run').onclick=async()=>{err('');const p=params();busy(true,'Running '+p.impl.toUpperCase()+' '+p.size+'x'+p.size+' for '+p.steps+' steps...');
+ try{const r=await post('/api/run',p);if(!r.ok){err(r.error+(r.cmd?'\n\ncommand: '+r.cmd:''));return;}
+  M=r.size;frames=r.frames.map(f=>({step:f.step,px:dec(f.data)}));$('slider').max=Math.max(0,frames.length-1);playing=true;$('play').innerHTML='&#10073;&#10073;';draw(0);startAnim();drawFinal();drawArrival();
+  const R=r.result,burned=+R.burned;$('ctitle').textContent='Live fire propagation - '+R.impl+' ('+R.workers+' worker'+(R.workers>1?'s':'')+')';
+  $('cards').innerHTML=card('Implementation',R.impl)+card('Grid',R.size+' x '+R.size)+card('Steps simulated',R.steps)+card('Burned cells',burned.toLocaleString()+' ('+(100*burned/(R.size*R.size)).toFixed(1)+'%)')+
+   card('Burned area',(burned*0.09).toFixed(0)+' ha')+card('Simulation time',(+R.t_sim).toFixed(3)+' s')+card('Terrain generation',(+R.t_init).toFixed(3)+' s')+(R.imbalance?card('Load imbalance (max/mean)',(+R.imbalance).toFixed(2)):'')+card('Checksum (identical across implementations)',R.checksum,1);
+  $('cmdline').innerHTML='Executed: <code>'+r.cmd+'</code>';chart(r.stats);
+  if(r.ranks.length){let h='<table><tr><th>Rank</th><th>Rows</th><th>Compute</th><th>Idle (waiting)</th><th></th></tr>';const mx=Math.max(...r.ranks.map(k=>+k.comp+ +k.idle))||1;
+   r.ranks.forEach(k=>h+=`<tr><td>${k.rank}</td><td>${k.rows}</td><td>${(+k.comp).toFixed(3)} s</td><td>${(+k.idle).toFixed(3)} s</td><td style="width:40%"><div style="display:flex"><div class="bar" style="width:${100*k.comp/mx}%"></div><div class="bar i" style="width:${100*k.idle/mx}%"></div></div></td></tr>`);
+   $('ranks_t').innerHTML=h+'</table><div class="note">Orange = computing, grey = idle.</div>';$('rankcard').style.display='';}
+  else $('rankcard').style.display='none';
+  renderEvac(r,r.evac_img);
+ }catch(e){err('Request failed: '+e);}finally{busy(false);}};
+
+$('cmp').onclick=async()=>{err('');show('cmpT');const p=params();busy(true,'Running 8 implementations on '+p.size+'x'+p.size+'... (this takes a while)');
+ try{const r=await post('/api/compare',p);if(!r.ok){err(r.error);return;}
+  let h='<table><tr><th>Implementation</th><th>Workers</th><th>Time (s)</th><th>Speedup vs sequential</th><th>Imbalance</th><th>Same result?</th></tr>';
+  const mx=Math.max(...r.rows.filter(x=>x.t_sim).map(x=>x.t_sim));
+  r.rows.forEach(x=>{if(x.error){h+=`<tr><td>${x.label}</td><td colspan=5 class="bad">${x.error}</td></tr>`;return;}
+   h+=`<tr><td>${x.label}</td><td>${x.workers}</td><td>${x.t_sim.toFixed(3)}<div class="bar" style="width:${100*x.t_sim/mx}%;margin-top:3px"></div></td><td><b>${x.speedup?x.speedup.toFixed(2)+'x':'-'}</b></td><td>${x.imbalance||'-'}</td><td class="${x.same?'ok':'bad'}">${x.same?'identical':'DIFFERENT'}</td></tr>`;});
+  $('cmpout').innerHTML=h+'</table><div class="note">Measured on this machine just now; single runs vary by roughly 10-20%. Small grids are dominated by synchronization overhead.</div>';
+ }catch(e){err('Request failed: '+e);}finally{busy(false);}};
+
+$('erun').onclick=async()=>{err('');const p={tasks:+$('e_tasks').value,size:+$('e_size').value,workers:+$('e_workers').value,mode:$('e_mode').value};
+ busy(true,'Running '+p.tasks+' scenarios on '+p.workers+' workers...');
+ try{const r=await post('/api/ensemble',p);if(!r.ok){err(r.error);return;}const R=r.result;
+  let h='<div class="cards">'+card('Scenarios',R.tasks)+card('Workers',R.workers)+card('Distribution',R.mode)+card('Wall time',(+R.wall).toFixed(2)+' s')+card('Worker imbalance',(+R.imbalance).toFixed(3))+card('Mean burned area',(100*R.mean_burned_frac).toFixed(1)+'%')+card('Mean people in fire',Math.round(R.mean_pop_in_fire).toLocaleString())+card('Mean people at risk',Math.round(R.mean_pop_at_risk).toLocaleString())+card('95th pct. people exposed',(+R.p95_pop_exposed).toLocaleString())+'</div><div class="grid2" style="margin-top:14px"><div><canvas id="cvB"></canvas><div class="note">Burn probability per cell (dark = never burned, bright = burned in most scenarios).</div></div><div><table><tr><th>Worker</th><th>Tasks</th><th>Busy</th><th>Idle</th></tr>';
+  r.workers.forEach(w=>h+=`<tr><td>${w.rank}</td><td>${w.tasks}</td><td>${(+w.busy).toFixed(2)} s</td><td>${(+w.idle).toFixed(2)} s</td></tr>`);
+  $('eout').innerHTML=h+'</table></div></div>';
+  if(r.img){const M2=r.img.size,px=dec(r.img.data);fillImg($('cvB'),M2,k=>inferno(px[k]/255));}
+ }catch(e){err('Request failed: '+e);}finally{busy(false);}};
+
+async function health(){$('sysout').textContent='Checking programs...';try{const r=await (await fetch('/api/health')).json();
+ let h='<table><tr><th>Program</th><th>Status</th><th>Detail</th></tr>';r.rows.forEach(x=>h+=`<tr><td>${x.name}</td><td class="${x.status==='ok'?'ok':'bad'}">${x.status}</td><td>${x.detail||''}</td></tr>`);
+ $('sysout').innerHTML=h+`</table><p>CPU threads: ${r.cpu_count}. mpiexec: <code>${r.mpiexec}</code></p><p>If a program is blocked by Windows Smart App Control / Code Integrity (unsigned executable), rebuild it with <code>mingw32-make &lt;target&gt;</code> or see README troubleshooting.</p>`;}catch(e){$('sysout').textContent='failed: '+e;}}
+syncForm();refreshUI();
+</script>
+</body></html>

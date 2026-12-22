@@ -1,0 +1,9 @@
+bin/
+results/tmp/
+third_party/
+*.exe
+*.o
+__pycache__/
+results/frames/
+results/bench_log.txt
+results/demo/

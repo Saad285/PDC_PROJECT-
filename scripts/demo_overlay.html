@@ -1,0 +1,53 @@
+<script>
+/* Static demo: replaces the live API with the recorded responses in data/ (see scripts/record_demo.ps1). */
+(function(){
+  const get = async n => (await fetch('data/' + n + '.json')).json();
+  let cur = null, meta = null;
+  const ready = get('index').then(m => { meta = m; cur = m.scenarios[0]; });
+  post = async url => {                      // same signature as the live post()
+    await ready;
+    const api = url.split('/').pop();
+    if (api === 'envinfo') return get(cur.id + '-env');
+    if (api === 'run') return get(cur.id + '-run');
+    if (api === 'compare') return get(cur.id + '-compare');
+    return get('ensemble');
+  };
+  const ENABLED = ['run', 'cmp', 'erun', 'play', 'slider', 'scenario'];
+  function lock(){
+    document.querySelectorAll('input,select,button').forEach(e => { if (!ENABLED.includes(e.id)) e.disabled = true; });
+    $('mFuel').onclick = null; $('mFuel').classList.remove('click');
+  }
+  const liveBusy = busy;
+  busy = (on, t) => { liveBusy(on, t ? 'Loading recorded results...' : t); if (!on) lock(); };
+
+  ready.then(() => {
+    document.querySelector('.tab[data-t="sys"]').style.display = 'none';
+    const banner = document.createElement('div');
+    banner.style.cssText = 'background:#3a2a10;border-bottom:1px solid #7a5a20;color:#ffd99a;padding:9px 22px;font-size:13px';
+    banner.innerHTML = '<b>Recorded demo.</b> These are real FireGrid results captured on ' + meta.recorded + ' on an ' + meta.machine +
+      ' laptop. Nothing is computed on this website: pick a scenario to replay it. The live version runs the C programs locally.';
+    document.querySelector('header').after(banner);
+    const box = document.createElement('div');
+    box.innerHTML = '<label style="color:#ffb347">Recorded scenario</label><select id="scenario">' +
+      meta.scenarios.map(s => '<option value="' + s.id + '">' + s.title + '</option>').join('') + '</select>';
+    const aside = document.querySelector('aside');
+    aside.insertBefore(box, aside.children[1]);
+    $('run').innerHTML = '&#9654; Replay this run';
+    $('cmp').textContent = 'Show comparison of all implementations';
+    $('erun').innerHTML = '&#9654; Show recorded ensemble';
+    function apply(){
+      cur = meta.scenarios.find(s => s.id === $('scenario').value);
+      const p = cur.params;
+      const map = {size:'size', steps:'steps', seed:'seed', ir:'ign_row', ic:'ign_col', wk:'wind_kmh', temp:'temp', rh:'rh',
+                   fuel:'fuel', impl:'impl', threads:'threads', ranks:'ranks', sched:'sched', balance:'balance'};
+      for (const [id, key] of Object.entries(map)) $(id).value = p[key];
+      windFrom = p.wind_from;
+      syncForm(); refreshUI(); lock();
+      $('cmpout').textContent = 'Press "Show comparison of all implementations".';
+      show('sim'); $('run').onclick();
+    }
+    $('scenario').onchange = apply;
+    apply();
+  });
+})();
+</script>

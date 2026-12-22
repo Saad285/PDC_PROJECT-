@@ -1,0 +1,102 @@
+{
+    "scenarios":  [
+                      {
+                          "title":  "Mixed landscape - OpenMP",
+                          "params":  {
+                                         "wind_kmh":  25,
+                                         "ranks":  4,
+                                         "wind_model":  "cosine",
+                                         "impl":  "openmp",
+                                         "ign_row":  50,
+                                         "fuel":  "mixed",
+                                         "steps":  120,
+                                         "sched":  "dynamic",
+                                         "balance":  "dynamic",
+                                         "threads":  4,
+                                         "size":  256,
+                                         "wind_from":  "W",
+                                         "evac":  true,
+                                         "ign_col":  38,
+                                         "env":  true,
+                                         "temp":  30,
+                                         "rh":  30,
+                                         "seed":  42
+                                     },
+                          "id":  "mixed"
+                      },
+                      {
+                          "title":  "Dry, hot, windy grass - MPI",
+                          "params":  {
+                                         "wind_kmh":  40,
+                                         "ranks":  4,
+                                         "wind_model":  "cosine",
+                                         "impl":  "mpi",
+                                         "ign_row":  50,
+                                         "fuel":  "grass",
+                                         "steps":  120,
+                                         "sched":  "dynamic",
+                                         "balance":  "dynamic",
+                                         "threads":  4,
+                                         "size":  256,
+                                         "wind_from":  "SW",
+                                         "evac":  true,
+                                         "ign_col":  38,
+                                         "env":  true,
+                                         "temp":  38,
+                                         "rh":  15,
+                                         "seed":  42
+                                     },
+                          "id":  "grass"
+                      },
+                      {
+                          "title":  "Shrubland, north-east wind - Hybrid",
+                          "params":  {
+                                         "wind_kmh":  30,
+                                         "ranks":  2,
+                                         "wind_model":  "cosine",
+                                         "impl":  "hybrid",
+                                         "ign_row":  50,
+                                         "fuel":  "shrub",
+                                         "steps":  120,
+                                         "sched":  "dynamic",
+                                         "balance":  "dynamic",
+                                         "threads":  2,
+                                         "size":  256,
+                                         "wind_from":  "NE",
+                                         "evac":  true,
+                                         "ign_col":  38,
+                                         "env":  true,
+                                         "temp":  34,
+                                         "rh":  25,
+                                         "seed":  42
+                                     },
+                          "id":  "shrub"
+                      },
+                      {
+                          "title":  "Same shrubland, humid day - Sequential",
+                          "params":  {
+                                         "wind_kmh":  30,
+                                         "ranks":  4,
+                                         "wind_model":  "cosine",
+                                         "impl":  "seq",
+                                         "ign_row":  50,
+                                         "fuel":  "shrub",
+                                         "steps":  120,
+                                         "sched":  "dynamic",
+                                         "balance":  "dynamic",
+                                         "threads":  4,
+                                         "size":  256,
+                                         "wind_from":  "NE",
+                                         "evac":  true,
+                                         "ign_col":  38,
+                                         "env":  true,
+                                         "temp":  18,
+                                         "rh":  70,
+                                         "seed":  42
+                                     },
+                          "id":  "humid"
+                      }
+                  ],
+    "recorded":  "2026-12-08 19:17",
+    "machine":  "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz"
+}

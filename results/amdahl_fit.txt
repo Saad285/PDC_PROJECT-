@@ -1,0 +1,1 @@
+Amdahl fit (OpenMP dynamic, 1024²): serial fraction f = 0.194, asymptotic max speedup 1/f = 5.2

@@ -1,0 +1,4 @@
+date: Mon Nov  9 03:06:23 PST 2026
+host: MINGW64_NT-10.0-26200 DESKTOP-UG5RVO7 3.6.10-c770e1b9.x86_64 2026-09-26 06:38 UTC x86_64 Msys
+gcc.exe (Rev6, Built by MSYS2 project) 16.2.0
+Microsoft MPI Startup Program [Version 10.1.12498.52]

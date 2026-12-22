@@ -73,41 +73,65 @@ header #theme{margin:0 0 0 auto;width:auto;padding:6px 12px;font-size:12px;backg
 .badge-fast{margin-left:8px;padding:1px 8px;border-radius:99px;font-size:10.5px;font-weight:700;background:var(--ok);color:#06210f}
 body.light{--bg:#f3f5f9;--panel:#fff;--panel2:#eef1f6;--line:#d5dde8;--tx:#17202b;--mut:#56677b;background:var(--bg)}
 body.light header{background:#fffffff0}body.light .card{background:#fff;box-shadow:0 6px 18px #1b2a4014}
+/* human */
+:root{--bg:#fff;--panel:#fff;--panel2:#f7f5f2;--line:#e4dfd8;--tx:#262320;--mut:#6d665e;--fire:#c4500f;--fire2:#c4500f;--ok:#2c7a4b;--bad:#b3261e;--acc:#c4500f}
+body{background:#fff;font-size:14.5px}
+header{background:#fff;height:66px;border-bottom:1px solid var(--line)}
+.logo{background:#c4500f;border-radius:50%;box-shadow:none}
+header h1{font-family:Georgia,"Times New Roman",serif}header h1 b{color:var(--fire)}
+.card{background:#fff;box-shadow:none;border-radius:8px}
+.card h3{font-family:Georgia,"Times New Roman",serif;font-size:17px;font-weight:700}.card h3::before{display:none}
+.sec{text-transform:none;letter-spacing:0;font-family:Georgia,"Times New Roman",serif;font-size:15px;color:var(--tx)}
+button{background:#c4500f;border-radius:6px}
+button.sec2,.presets button,.compass button{background:#fff;color:var(--tx);border:1px solid var(--line)}
+.compass button.on{background:#c4500f;color:#fff;border-color:#c4500f}
+.actions{background:#fff}
+.tabs{display:flex;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:22px}
+.tab{padding:8px 2px;border-radius:0;font-size:14px;border-bottom:3px solid transparent}
+.tab.on{background:none;color:var(--tx);border-bottom-color:#c4500f}
+.m{border:0;border-radius:6px}.m small{text-transform:none;letter-spacing:0;font-size:12px}
+th{text-transform:none;letter-spacing:0;font-size:12px}
+.bar{background:#d9772f}.bar.i{background:#cfc8bf}
+canvas{background:#f7f5f2}
+#busy{background:#ffffffd9;color:var(--tx)}.spin{border-color:#0000001a;border-top-color:#c4500f}
+#hud,#windmark{background:#ffffffee;border-color:var(--line);color:var(--tx)}#hud small,#windmark small{color:var(--mut);text-transform:none;letter-spacing:0}#windarrow{color:#c4500f}
+#cmpbest{background:#f1f8f3}.badge-fast{background:#2c7a4b;color:#fff}
+#story{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.55;margin:0 0 14px}
+#err{background:#fdf1ee;border-color:#e7b4a8;color:#8a2b17}
 </style>
 </head>
 <body>
 <div id="busy"><div class="spin"></div><div id="busytxt">Running simulation...</div></div>
 <header>
 <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2c1 4-4 5.500-4 10a4 4 0 0 0 1 2.700C9 12 11 11 12 9c2 2.500 5 4 5 7.500A5 5 0 0 1 7 17c-2-1.500-3-3.800-3-6C4 7 9 6 12 2z"/></svg></div>
-<div><h1><b>Fire</b>Grid</h1><p>Parallel &amp; distributed wildfire simulation and emergency response</p></div>
-<button type="button" id="theme" title="Light / dark (light is easier to read on a projector)">&#9728; Light</button><div class="badges"><span>Sequential</span><span>Pthreads</span><span>OpenMP</span><span>MPI</span><span>Hybrid</span></div>
+<div><h1><b>Fire</b>Grid</h1><p>See how a wildfire would spread, and who would need to leave</p></div>
 </header>
 <div class="wrap">
 <aside class="card">
-  <h3>Simulation setup</h3>
-  <label>Quick scenarios</label>
-  <div class="presets"><button type="button" data-p="8,18,65,mixed">Mild day</button><button type="button" data-p="35,34,20,shrub">Dry &amp; windy</button><button type="button" data-p="60,42,10,grass">Extreme</button></div>
+  <h3>Set up your fire</h3>
+  <label>Start from an example</label>
+  <div class="presets"><button type="button" data-p="8,18,65,mixed">Calm day</button><button type="button" data-p="35,34,20,shrub">Dry &amp; windy</button><button type="button" data-p="60,42,10,grass">Heatwave</button></div>
   <label>Grid size: <b id="v_size">400</b> &times; <b id="v_size2">400</b> cells (30 m each)</label><input id="size" type="range" min="128" max="1024" step="16" value="400">
   <label>Time steps: <b id="v_steps">150</b></label><input id="steps" type="range" min="10" max="600" step="10" value="150">
   <div class="row2"><div><label>Random seed</label><input id="seed" type="number" value="42" min="0"></div><div></div></div>
 
-  <div class="sec">Initial fire location</div>
+  <div class="sec">Where does it start?</div>
   <label>Row (north &rarr; south): <b id="v_ir">50</b>%</label><input id="ir" type="range" min="3" max="97" value="50">
   <label>Column (west &rarr; east): <b id="v_ic">20</b>%</label><input id="ic" type="range" min="3" max="97" value="20">
   <div class="hint">Or click on the vegetation map to place the ignition point.</div>
 
-  <div class="sec">Weather</div>
+  <div class="sec">What is the weather like?</div>
   <label>Wind speed: <b id="v_wk">30</b> km/h (0 &ndash; 100)</label><input id="wk" type="range" min="0" max="100" step="1" value="30">
   <label>Wind direction (wind blows <u>from</u>)</label>
   <div class="compass" id="compass"></div>
   <label>Temperature: <b id="v_t">32</b> &deg;C (&minus;10 &ndash; 50)</label><input id="temp" type="range" min="-10" max="50" step="1" value="32">
   <label>Relative humidity: <b id="v_rh">25</b> % (0 &ndash; 100)</label><input id="rh" type="range" min="0" max="100" step="1" value="25">
 
-  <div class="sec">Vegetation</div>
+  <div class="sec">What is growing there?</div>
   <label>Fuel type</label>
   <select id="fuel"><option value="mixed">Mixed landscape (all four types)</option><option value="grass">Dry grass</option><option value="shrub">Shrubs / bushes</option><option value="forest">Normal forest</option><option value="dense">Dense forest</option></select>
 
-  <div class="sec">Parallel execution</div>
+  <div class="sec">How should the computer do it?</div>
   <label>Parallel method</label>
   <select id="impl">
     <option value="seq">Sequential (reference)</option>
@@ -124,18 +148,18 @@ body.light header{background:#fffffff0}body.light .card{background:#fff;box-shad
   <div id="g_bal" style="display:none"><label>Load balancing across processes</label><select id="balance"><option value="dynamic">Dynamic (rows migrate)</option><option value="static">Static strips</option></select></div>
   <label style="margin-top:12px"><input id="evac" type="checkbox" checked> Emergency / evacuation analysis</label>
   <label><input id="wm" type="checkbox"> Published Alexandridis wind term (instead of cosine)</label>
-  <div class="actions"><button id="run">&#9654; Run simulation</button>
-  <button id="cmp" class="sec2">Compare all implementations</button></div>
+  <div class="actions"><button id="run">&#9654; Start the fire</button>
+  <button id="cmp" class="sec2">Which method is fastest?</button></div>
   <div class="note">Every run launches the real C program in <code>bin/</code> with exactly these values. Maps below the animation are computed by the C code from the same rules.</div>
 </aside>
 <main>
 <div id="err"></div>
-<div class="tabs"><div class="tab on" data-t="sim">Simulation</div><div class="tab" data-t="cmpT">Compare</div><div class="tab" data-t="ens">Emergency ensemble</div><div class="tab" data-t="sys">System check</div></div>
+<div class="tabs"><div class="tab on" data-t="sim">The fire</div><div class="tab" data-t="cmpT">Speed test</div><div class="tab" data-t="ens">Many scenarios</div><div class="tab" data-t="sys">Health check</div></div>
 
 <section class="pane on" id="sim">
-  <div class="card"><h3>Results</h3><div class="cards" id="cards"><div class="m"><small>Status</small><b>Press Run</b></div></div><details><summary>Command executed</summary><div class="note" id="cmdline">No run yet.</div></details></div>
+  <div class="card"><h3>What happened</h3><p id="story">Press &ldquo;Start the fire&rdquo; to see the result.</p><div class="cards" id="cards"><div class="m"><small>Status</small><b>Press Run</b></div></div><details><summary>Command executed</summary><div class="note" id="cmdline">No run yet.</div></details></div>
   <div class="hero gap">
-    <div class="card"><h3 id="ctitle">Live fire propagation</h3>
+    <div class="card"><h3 id="ctitle">Watch it spread</h3>
       <div id="stage"><canvas id="cv" width="400" height="400"></canvas>
         <div id="hud" hidden><div><small>Step</small><b id="h_step">0</b></div><div><small>Burning</small><b id="h_burning" style="color:#ff8a4c">0</b></div><div><small>Burned</small><b id="h_burned">0%</b></div></div>
         <div id="windmark" hidden><span id="windarrow">&#10148;</span><small id="windmarktxt"></small></div></div>
@@ -144,7 +168,7 @@ body.light header{background:#fffffff0}body.light .card{background:#fff;box-shad
         <button type="button" class="sec2" id="save" title="Save this frame as a PNG image">&#11015; PNG</button></div>
       <div class="legend" id="leg1"></div>
     </div>
-    <div class="card"><h3>Environment</h3>
+    <div class="card"><h3>Weather and fuel</h3>
       <div class="dash"><svg id="compassSvg" viewBox="-60 -60 120 120" width="140" height="140"></svg>
         <div><div id="windtxt" style="font-weight:600"></div>
         <div class="sm" style="color:var(--mut);margin-top:2px" id="windtxt2"></div>
@@ -156,7 +180,7 @@ body.light header{background:#fffffff0}body.light .card{background:#fff;box-shad
     </div>
   </div>
 
-  <div class="card gap"><h3>Maps (all computed by the C programs)</h3>
+  <div class="card gap"><h3>A closer look</h3>
     <div class="grid4">
       <div><canvas id="mFuel" class="click"></canvas><div class="cap"><b>Vegetation (fuel types)</b> &middot; click to set the ignition point<div class="legend" id="leg2"></div></div></div>
       <div><canvas id="mRisk"></canvas><div class="cap"><b>Fire-risk heatmap</b>: mean probability that a burning neighbour ignites each cell under the current weather, fuel and slope (same function as the simulation kernel)<div class="legend"><span><i style="background:#000004"></i>0</span><span><i style="background:#bc3754"></i>medium</span><span><i style="background:#fcffa4"></i>high</span></div></div></div>
@@ -169,7 +193,7 @@ body.light header{background:#fffffff0}body.light .card{background:#fff;box-shad
         <div class="legend"><span><i style="background:#ff5a1f"></i>burning cells</span><span><i style="background:#c9a36a"></i>burned cells</span></div></div>
     <div class="card" id="rankcard"><h3>Per-worker timing (MPI processes)</h3><div id="ranks_t"></div></div>
   </div>
-  <div class="card" style="margin-top:14px;display:none" id="evcard"><h3>Emergency response: evacuation map</h3>
+  <div class="card" style="margin-top:14px;display:none" id="evcard"><h3>Who needs to leave?</h3>
     <div class="grid2"><div><canvas id="cvE"></canvas>
       <div class="legend"><span><i style="background:#ffd400"></i>hazard zone (within 300 m of fire)</span><span><i style="background:#4aa3ff"></i>population</span><span><i style="background:#00a2ff;border-radius:50%"></i>shelter</span><span><i style="background:#ff00aa"></i>no route</span></div></div>
       <div><div class="cards" id="evcards"></div><div class="note">Synthetic population and shelters; shortest routes avoid burning cells. An illustrative planning aid, not a validated evacuation model.</div></div></div></div>
@@ -207,8 +231,8 @@ function params(){return {env:true,impl:$('impl').value,threads:+$('threads').va
  fuel:$('fuel').value,ign_row:+$('ir').value,ign_col:+$('ic').value,evac:$('evac').checked,wind_model:$('wm').checked?'alexandridis':'cosine'};}
 
 function drawCompass(){const to=(DEG[windFrom]+180)%360,k=+$('wk').value,len=14+k*0.3;
- let s='<circle r="52" fill="#1f2a36" stroke="#2b3a4a"/>';
- [['N',0],['E',90],['S',180],['W',270]].forEach(([t,a])=>{const x=44*Math.sin(a*Math.PI/180),y=-44*Math.cos(a*Math.PI/180);s+=`<text x="${x}" y="${y+4}" text-anchor="middle" fill="#93a4b5" font-size="11">${t}</text>`;});
+ let s='<circle r="52" fill="#f7f5f2" stroke="#e4dfd8"/>';
+ [['N',0],['E',90],['S',180],['W',270]].forEach(([t,a])=>{const x=44*Math.sin(a*Math.PI/180),y=-44*Math.cos(a*Math.PI/180);s+=`<text x="${x}" y="${y+4}" text-anchor="middle" fill="#6d665e" font-size="11">${t}</text>`;});
  s+=`<g transform="rotate(${to})"><line x1="0" y1="${len/2}" x2="0" y2="${-len/2}" stroke="#ffb347" stroke-width="4" stroke-linecap="round"/><polygon points="0,${-len/2-9} -7,${-len/2+3} 7,${-len/2+3}" fill="#ffb347"/></g>`;
  s+=`<text x="0" y="3" text-anchor="middle" fill="#fff" font-size="9" opacity=".0">.</text>`;$('compassSvg').innerHTML=s;
  const toName=Object.keys(DEG).find(n=>DEG[n]===to);
@@ -242,7 +266,7 @@ function marker(ctx,S){const [x,y]=ignXY(S),r=Math.max(4,S/45);ctx.strokeStyle='
 function fillImg(cv,S,fn){cv.width=cv.height=S;const ctx=cv.getContext('2d'),im=ctx.createImageData(S,S),d=im.data;for(let k=0;k<S*S;k++){const c=fn(k);d[4*k]=c[0];d[4*k+1]=c[1];d[4*k+2]=c[2];d[4*k+3]=255;}ctx.putImageData(im,0,0);return ctx;}
 function drawFuelMap(){if(!envMaps)return;const S=envMaps.size,f=envMaps.fuel;const ctx=fillImg($('mFuel'),S,k=>FUELCOL[f[k]]||[0,0,0]);marker(ctx,S);}
 function inferno(t){const s=[[0,0,4],[87,16,110],[188,55,84],[249,142,9],[252,255,164]],x=Math.max(0,Math.min(1,t))*4,i=Math.min(3,Math.floor(x)),fr=x-i;return s[i].map((v,k)=>v+(s[i+1][k]-v)*fr);}
-function drawRiskMap(){if(!envMaps)return;const S=envMaps.size,r=envMaps.risk,f=envMaps.fuel;const ctx=fillImg($('mRisk'),S,k=>f[k]===0?[30,36,44]:inferno(r[k]/255));marker(ctx,S);}
+function drawRiskMap(){if(!envMaps)return;const S=envMaps.size,r=envMaps.risk,f=envMaps.fuel;const ctx=fillImg($('mRisk'),S,k=>f[k]===0?[214,209,202]:inferno(r[k]/255));marker(ctx,S);}
 $('mFuel').onclick=e=>{const cv=$('mFuel'),rc=cv.getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width,y=(e.clientY-rc.top)/rc.height;
  $('ic').value=Math.max(3,Math.min(97,Math.round(x*100)));$('ir').value=Math.max(3,Math.min(97,Math.round(y*100)));refreshUI();};
 function legend(el,items){el.innerHTML=items.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');}
@@ -261,13 +285,13 @@ $('play').onclick=()=>{playing=!playing;$('play').innerHTML=playing?'&#10073;&#1
 $('slider').oninput=()=>{playing=false;$('play').innerHTML='&#9654;';draw(+$('slider').value);};
 function drawFinal(){const f=frames[frames.length-1];fillImg($('mFinal'),M,k=>cellColor(f.px[k],k));}
 function drawArrival(){const T=new Float32Array(M*M).fill(-1);frames.forEach((f,i)=>{for(let k=0;k<M*M;k++){if(T[k]<0&&f.px[k]>=3)T[k]=f.step;}});
- const mx=frames[frames.length-1].step;fillImg($('mArr'),M,k=>{if(T[k]<0)return envMaps&&envMaps.size===M&&envMaps.fuel[k]===0?[30,36,44]:[22,28,34];const t=T[k]/mx;
+ const mx=frames[frames.length-1].step;fillImg($('mArr'),M,k=>{if(T[k]<0)return envMaps&&envMaps.size===M&&envMaps.fuel[k]===0?[214,209,202]:[247,245,242];const t=T[k]/mx;
   return [Math.round(255*(1-t)+40*t),Math.round(90*(1-t)+120*t),Math.round(31*(1-t)+255*t)];});$('arrmax').textContent='0 → step '+mx;}
 
 function card(l,v,s){return `<div class="m"><small>${l}</small><b${s?' class="s"':''}>${v}</b></div>`;}
 function chart(rows){const c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!rows.length)return;
  const W=c.width,H=c.height,p=34;const mb=Math.max(...rows.map(r=>r[1])),md=Math.max(...rows.map(r=>r[2]))||1;
- x.strokeStyle='#2b3a4a';x.fillStyle='#93a4b5';x.font='12px sans-serif';x.lineWidth=1;
+ x.strokeStyle='#e4dfd8';x.fillStyle='#6d665e';x.font='12px sans-serif';x.lineWidth=1;
  for(let i=0;i<=4;i++){const y=p/2+(H-p)*i/4;x.beginPath();x.moveTo(p,y);x.lineTo(W-6,y);x.stroke();}
  x.fillText('step 1',p,H-8);x.fillText('step '+rows[rows.length-1][0],W-70,H-8);x.fillText(mb+' burning (max)',p+4,14);x.fillText(md+' burned (max)',W-130,14);
  function line(col,k,mx){x.strokeStyle=col;x.lineWidth=2;x.beginPath();rows.forEach((r,i)=>{const X=p+(W-p-6)*i/Math.max(1,rows.length-1),Y=H-p/2-(H-p)*r[k]/mx;i?x.lineTo(X,Y):x.moveTo(X,Y);});x.stroke();}
@@ -285,7 +309,7 @@ function renderEvac(r,img){if(!img){$('evcard').style.display='none';return;}
 $('run').onclick=async()=>{err('');const p=params();busy(true,'Running '+p.impl.toUpperCase()+' '+p.size+'x'+p.size+' for '+p.steps+' steps...');
  try{clearTimeout(envTimer);await loadEnv();const r=await post('/api/run',p);if(!r.ok){err(r.error+(r.cmd?'\n\ncommand: '+r.cmd:''));return;}
   M=r.size;frames=r.frames.map(f=>({step:f.step,px:dec(f.data)}));$('slider').max=Math.max(0,frames.length-1);playing=true;$('play').innerHTML='&#10073;&#10073;';draw(0);startAnim();drawFinal();drawArrival();
-  const R=r.result,burned=+R.burned;$('ctitle').textContent='Live fire propagation - '+R.impl+' ('+R.workers+' worker'+(R.workers>1?'s':'')+')';
+  const R=r.result,burned=+R.burned;$('ctitle').textContent='Watch it spread - '+R.impl+' ('+R.workers+' worker'+(R.workers>1?'s':'')+')';
   $('cards').innerHTML=card('Implementation',R.impl)+card('Grid',R.size+' x '+R.size)+card('Steps simulated',R.steps)+card('Burned cells',burned.toLocaleString()+' ('+(100*burned/(R.size*R.size)).toFixed(1)+'%)')+
    card('Burned area',(burned*0.09).toFixed(0)+' ha')+card('Simulation time',(+R.t_sim).toFixed(3)+' s')+card('Terrain generation',(+R.t_init).toFixed(3)+' s')+(R.imbalance?card('Load imbalance (max/mean)',(+R.imbalance).toFixed(2)):'')+card('Checksum (identical across implementations)',R.checksum,1);
   $('cmdline').innerHTML='Executed: <code>'+r.cmd+'</code>';chart(r.stats);
@@ -294,6 +318,10 @@ $('run').onclick=async()=>{err('');const p=params();busy(true,'Running '+p.impl.
    $('ranks_t').innerHTML=h+'</table><div class="note">Orange = computing, grey = idle.</div>';$('rankcard').style.display='';}
   else $('rankcard').style.display='none';
   renderEvac(r,r.evac_img);
+  {const to={N:'south',NE:'south-west',E:'west',SE:'north-west',S:'north',SW:'north-east',W:'east',NW:'south-east'}[p.wind_from];
+   const share=100*burned/(R.size*R.size);
+   $('story').textContent='In '+R.steps+' steps the fire burned about '+(burned*0.09).toFixed(0)+' hectares, '+share.toFixed(share<1?1:0)+'% of the land. '+
+    (p.wind_kmh>0?'A '+p.wind_kmh+' km/h wind was pushing it toward the '+to+'. ':'There was no wind. ')+'The computer worked it out in '+(+R.t_sim).toFixed(2)+' seconds.';}
   if(+R.steps<p.steps)err('The fire went out after '+R.steps+' of '+p.steps+' steps (real model result: the fuel at the ignition point is too damp or slow to keep burning). Try higher temperature, lower humidity, or click another spot on the vegetation map.');
   if(window.innerWidth<=1000)$('cv').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(e){err('Request failed: '+e);}finally{busy(false);}};
@@ -339,9 +367,6 @@ new MutationObserver(()=>{const best=$('cmpbest');if($('cmpout').querySelector('
  const t=r=>parseFloat(r.cells[2].textContent),top=rows.reduce((a,b)=>t(b)<t(a)?b:a),same=rows.filter(r=>r.cells[5].textContent==='identical').length;
  best.innerHTML='<b>Fastest: '+top.cells[0].textContent+'</b> &middot; '+t(top).toFixed(3)+' s &middot; speedup '+top.cells[3].textContent+' &middot; '+same+' of '+rows.length+' results identical';
  best.style.display='block';top.cells[0].insertAdjacentHTML('beforeend','<span class="badge-fast">FASTEST</span>');}).observe($('cmpout'),{childList:true,subtree:true});
-function setTheme(light){document.body.classList.toggle('light',light);$('theme').innerHTML=light?'&#9790; Dark':'&#9728; Light';try{localStorage.setItem('fg-theme',light?'light':'dark');}catch(e){}}
-$('theme').onclick=()=>setTheme(!document.body.classList.contains('light'));
-try{setTheme(localStorage.getItem('fg-theme')==='light');}catch(e){}
 if(!location.hash)setTimeout(()=>$('run').click(),600);   /* show a real run as soon as the page opens */
 </script>
 </body></html>

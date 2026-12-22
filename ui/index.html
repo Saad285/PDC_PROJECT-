@@ -61,6 +61,18 @@ details{color:var(--mut);font-size:12.5px;margin-top:10px}summary{cursor:pointer
 .dash{display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:center}
 .gauge{height:9px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:3px 0 9px}.gauge>div{height:100%}
 .sm{font-size:12px}.gap{margin-top:16px}.scroll{overflow-x:auto}
+header #theme{margin:0 0 0 auto;width:auto;padding:6px 12px;font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--tx)}
+.badges{margin-left:0}
+#stage{position:relative;max-width:640px;margin:auto}
+#hud,#windmark{position:absolute;top:10px;background:#0b0f14cc;border:1px solid #ffffff22;border-radius:10px;color:#fff;pointer-events:none}
+#hud{left:10px;display:flex;gap:16px;padding:6px 14px}#hud[hidden],#windmark[hidden]{display:none}
+#hud small,#windmark small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#b7c4d3}#hud b{font-size:17px;font-variant-numeric:tabular-nums}
+#windmark{right:10px;padding:4px 10px;text-align:center}#windarrow{display:inline-block;font-size:22px;color:#ffb454}
+.ctrl select{width:auto;padding:5px 8px}.ctrl .pill{min-width:150px;text-align:center}
+#cmpbest{display:none;margin-bottom:12px;padding:12px 14px;border-radius:11px;border:1px solid var(--ok);background:#3ecf8e18}
+.badge-fast{margin-left:8px;padding:1px 8px;border-radius:99px;font-size:10.5px;font-weight:700;background:var(--ok);color:#06210f}
+body.light{--bg:#f3f5f9;--panel:#fff;--panel2:#eef1f6;--line:#d5dde8;--tx:#17202b;--mut:#56677b;background:var(--bg)}
+body.light header{background:#fffffff0}body.light .card{background:#fff;box-shadow:0 6px 18px #1b2a4014}
 </style>
 </head>
 <body>
@@ -68,7 +80,7 @@ details{color:var(--mut);font-size:12.5px;margin-top:10px}summary{cursor:pointer
 <header>
 <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2c1 4-4 5.500-4 10a4 4 0 0 0 1 2.700C9 12 11 11 12 9c2 2.500 5 4 5 7.500A5 5 0 0 1 7 17c-2-1.500-3-3.800-3-6C4 7 9 6 12 2z"/></svg></div>
 <div><h1><b>Fire</b>Grid</h1><p>Parallel &amp; distributed wildfire simulation and emergency response</p></div>
-<div class="badges"><span>Sequential</span><span>Pthreads</span><span>OpenMP</span><span>MPI</span><span>Hybrid</span></div>
+<button type="button" id="theme" title="Light / dark (light is easier to read on a projector)">&#9728; Light</button><div class="badges"><span>Sequential</span><span>Pthreads</span><span>OpenMP</span><span>MPI</span><span>Hybrid</span></div>
 </header>
 <div class="wrap">
 <aside class="card">
@@ -81,15 +93,15 @@ details{color:var(--mut);font-size:12.5px;margin-top:10px}summary{cursor:pointer
 
   <div class="sec">Initial fire location</div>
   <label>Row (north &rarr; south): <b id="v_ir">50</b>%</label><input id="ir" type="range" min="3" max="97" value="50">
-  <label>Column (west &rarr; east): <b id="v_ic">38</b>%</label><input id="ic" type="range" min="3" max="97" value="38">
+  <label>Column (west &rarr; east): <b id="v_ic">20</b>%</label><input id="ic" type="range" min="3" max="97" value="20">
   <div class="hint">Or click on the vegetation map to place the ignition point.</div>
 
   <div class="sec">Weather</div>
-  <label>Wind speed: <b id="v_wk">25</b> km/h (0 &ndash; 100)</label><input id="wk" type="range" min="0" max="100" step="1" value="25">
+  <label>Wind speed: <b id="v_wk">30</b> km/h (0 &ndash; 100)</label><input id="wk" type="range" min="0" max="100" step="1" value="30">
   <label>Wind direction (wind blows <u>from</u>)</label>
   <div class="compass" id="compass"></div>
-  <label>Temperature: <b id="v_t">25</b> &deg;C (&minus;10 &ndash; 50)</label><input id="temp" type="range" min="-10" max="50" step="1" value="25">
-  <label>Relative humidity: <b id="v_rh">40</b> % (0 &ndash; 100)</label><input id="rh" type="range" min="0" max="100" step="1" value="40">
+  <label>Temperature: <b id="v_t">32</b> &deg;C (&minus;10 &ndash; 50)</label><input id="temp" type="range" min="-10" max="50" step="1" value="32">
+  <label>Relative humidity: <b id="v_rh">25</b> % (0 &ndash; 100)</label><input id="rh" type="range" min="0" max="100" step="1" value="25">
 
   <div class="sec">Vegetation</div>
   <label>Fuel type</label>
@@ -124,8 +136,12 @@ details{color:var(--mut);font-size:12.5px;margin-top:10px}summary{cursor:pointer
   <div class="card"><h3>Results</h3><div class="cards" id="cards"><div class="m"><small>Status</small><b>Press Run</b></div></div><details><summary>Command executed</summary><div class="note" id="cmdline">No run yet.</div></details></div>
   <div class="hero gap">
     <div class="card"><h3 id="ctitle">Live fire propagation</h3>
-      <canvas id="cv" width="400" height="400"></canvas>
-      <div class="ctrl"><button class="sec2" id="play">&#10073;&#10073;</button><input id="slider" type="range" min="0" max="0" value="0"><span id="stepl" class="pill">press Run</span></div>
+      <div id="stage"><canvas id="cv" width="400" height="400"></canvas>
+        <div id="hud" hidden><div><small>Step</small><b id="h_step">0</b></div><div><small>Burning</small><b id="h_burning" style="color:#ff8a4c">0</b></div><div><small>Burned</small><b id="h_burned">0%</b></div></div>
+        <div id="windmark" hidden><span id="windarrow">&#10148;</span><small id="windmarktxt"></small></div></div>
+      <div class="ctrl"><button class="sec2" id="play">&#10073;&#10073;</button><input id="slider" type="range" min="0" max="0" value="0"><span id="stepl" class="pill">press Run</span>
+        <select id="speed" title="Playback speed"><option value="220">0.5x</option><option value="110" selected>1x</option><option value="55">2x</option><option value="28">4x</option></select>
+        <button type="button" class="sec2" id="save" title="Save this frame as a PNG image">&#11015; PNG</button></div>
       <div class="legend" id="leg1"></div>
     </div>
     <div class="card"><h3>Environment</h3>
@@ -161,7 +177,7 @@ details{color:var(--mut);font-size:12.5px;margin-top:10px}summary{cursor:pointer
 
 <section class="pane" id="cmpT"><div class="card"><h3>All implementations on the same scenario</h3>
   <p class="note" style="margin-top:0">Runs sequential, OpenMP (3 schedules), pthreads, MPI (static / dynamic) and hybrid with the parameters on the left (grid, steps, weather, fuel, ignition). All must report the <b>same checksum</b> (identical simulation).</p>
-  <div id="cmpout" class="note">Press &ldquo;Compare all implementations&rdquo;.</div></div></section>
+  <div id="cmpbest"></div><div id="cmpout" class="note">Press &ldquo;Compare all implementations&rdquo;.</div></div></section>
 
 <section class="pane" id="ens"><div class="card"><h3>Emergency ensemble (MPI master-worker)</h3>
   <p class="note" style="margin-top:0">Many wind/seed/horizon scenarios (original model) run in parallel by worker processes; the master hands out tasks. The map shows the percentage of scenarios in which each cell burned.</p>
@@ -278,6 +294,8 @@ $('run').onclick=async()=>{err('');const p=params();busy(true,'Running '+p.impl.
    $('ranks_t').innerHTML=h+'</table><div class="note">Orange = computing, grey = idle.</div>';$('rankcard').style.display='';}
   else $('rankcard').style.display='none';
   renderEvac(r,r.evac_img);
+  if(+R.steps<p.steps)err('The fire went out after '+R.steps+' of '+p.steps+' steps (real model result: the fuel at the ignition point is too damp or slow to keep burning). Try higher temperature, lower humidity, or click another spot on the vegetation map.');
+  if(window.innerWidth<=1000)$('cv').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(e){err('Request failed: '+e);}finally{busy(false);}};
 
 $('cmp').onclick=async()=>{err('');show('cmpT');const p=params();busy(true,'Running 8 implementations on '+p.size+'x'+p.size+'... (this takes a while)');
@@ -303,5 +321,27 @@ async function health(){$('sysout').textContent='Checking programs...';try{const
  $('sysout').innerHTML=h+`</table><p>CPU threads: ${r.cpu_count}. mpiexec: <code>${r.mpiexec}</code></p><p>If a program is blocked by Windows Smart App Control / Code Integrity (unsigned executable), rebuild it with <code>mingw32-make &lt;target&gt;</code> or see README troubleshooting.</p>`;}catch(e){$('sysout').textContent='failed: '+e;}}
 document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const [w,t,h,f]=b.dataset.p.split(',');$('wk').value=w;$('temp').value=t;$('rh').value=h;$('fuel').value=f;refreshUI();});
 syncForm();refreshUI();
+
+/* ---- demo helpers: overlay, speed, save, keyboard, compare summary, theme, first run ---- */
+let speed=110;
+const drawFrame=draw;
+draw=function(i){drawFrame(i);const f=frames[idx];if(!f)return;let fire=0,gone=0;for(let k=0;k<M*M;k++){if(f.px[k]===3)fire++;if(f.px[k]>=3)gone++;}
+ $('hud').hidden=false;$('h_step').textContent=f.step;$('h_burning').textContent=fire.toLocaleString();$('h_burned').textContent=(100*gone/(M*M)).toFixed(1)+'%';};
+startAnim=function(){clearInterval(timer);timer=setInterval(()=>{if(!playing||!frames.length)return;draw((idx+1)%frames.length);},speed);};
+$('speed').onchange=()=>{speed=+$('speed').value;if(frames.length)startAnim();};
+$('save').onclick=()=>{const a=document.createElement('a');a.download='firegrid_step_'+(frames[idx]?frames[idx].step:0)+'.png';a.href=$('cv').toDataURL('image/png');a.click();};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&frames.length&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();$('play').click();}});
+const drawWind=drawCompass;
+drawCompass=function(){drawWind();$('windmark').hidden=false;$('windarrow').style.transform='rotate('+(((DEG[windFrom]+180)%360)-90)+'deg)';$('windmarktxt').textContent=$('wk').value+' km/h';};
+drawCompass();
+new MutationObserver(()=>{const best=$('cmpbest');if($('cmpout').querySelector('.badge-fast'))return;const rows=[...$('cmpout').querySelectorAll('tr')].slice(1).filter(r=>r.cells.length===6);
+ if(!rows.length){best.style.display='none';return;}
+ const t=r=>parseFloat(r.cells[2].textContent),top=rows.reduce((a,b)=>t(b)<t(a)?b:a),same=rows.filter(r=>r.cells[5].textContent==='identical').length;
+ best.innerHTML='<b>Fastest: '+top.cells[0].textContent+'</b> &middot; '+t(top).toFixed(3)+' s &middot; speedup '+top.cells[3].textContent+' &middot; '+same+' of '+rows.length+' results identical';
+ best.style.display='block';top.cells[0].insertAdjacentHTML('beforeend','<span class="badge-fast">FASTEST</span>');}).observe($('cmpout'),{childList:true,subtree:true});
+function setTheme(light){document.body.classList.toggle('light',light);$('theme').innerHTML=light?'&#9790; Dark':'&#9728; Light';try{localStorage.setItem('fg-theme',light?'light':'dark');}catch(e){}}
+$('theme').onclick=()=>setTheme(!document.body.classList.contains('light'));
+try{setTheme(localStorage.getItem('fg-theme')==='light');}catch(e){}
+if(!location.hash)setTimeout(()=>$('run').click(),600);   /* show a real run as soon as the page opens */
 </script>
 </body></html>

@@ -2,7 +2,7 @@
  * File   : src/hybrid/main_hybrid.c
  * Author : Aqsa Nazakat (232391)
  *
- * (header file: types and declarations, no function bodies)
+ * (no function bodies in this file)
  * ============================================================ */
 /* main_hybrid.c -- hybrid MPI + OpenMP build.
  * The driver is shared with the pure-MPI version (src/mpi/main_mpi.c); defining FG_HYBRID

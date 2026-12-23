@@ -98,6 +98,7 @@ canvas{background:#f7f5f2}
 #cmpbest{background:#f1f8f3}.badge-fast{background:#2c7a4b;color:#fff}
 #story{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.55;margin:0 0 14px}
 #err{background:#fdf1ee;border-color:#e7b4a8;color:#8a2b17}
+.files{margin:-6px 0 12px;font:11.5px Consolas,monospace;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -108,7 +109,7 @@ canvas{background:#f7f5f2}
 </header>
 <div class="wrap">
 <aside class="card">
-  <h3>Set up your fire</h3>
+  <h3>Set up your fire</h3><div class="files">Code: ui/index.html (screen), ui/server.py (runs the C programs)</div>
   <label>Start from an example</label>
   <div class="presets"><button type="button" data-p="8,18,65,mixed">Calm day</button><button type="button" data-p="35,34,20,shrub">Dry &amp; windy</button><button type="button" data-p="60,42,10,grass">Heatwave</button></div>
   <label>Grid size: <b id="v_size">400</b> &times; <b id="v_size2">400</b> cells (30 m each)</label><input id="size" type="range" min="128" max="1024" step="16" value="400">
@@ -157,9 +158,9 @@ canvas{background:#f7f5f2}
 <div class="tabs"><div class="tab on" data-t="sim">The fire</div><div class="tab" data-t="cmpT">Speed test</div><div class="tab" data-t="ens">Many scenarios</div><div class="tab" data-t="sys">Health check</div></div>
 
 <section class="pane on" id="sim">
-  <div class="card"><h3>What happened</h3><p id="story">Press &ldquo;Start the fire&rdquo; to see the result.</p><div class="cards" id="cards"><div class="m"><small>Status</small><b>Press Run</b></div></div><details><summary>Command executed</summary><div class="note" id="cmdline">No run yet.</div></details></div>
+  <div class="card"><h3>What happened</h3><div class="files">Code: src/common/fg.c (fire rules) + sequential/main_seq.c, pthreads/main_pthreads.c, openmp/main_omp.c, mpi/main_mpi.c, hybrid/main_hybrid.c</div><p id="story">Press &ldquo;Start the fire&rdquo; to see the result.</p><div class="cards" id="cards"><div class="m"><small>Status</small><b>Press Run</b></div></div><details><summary>Command executed</summary><div class="note" id="cmdline">No run yet.</div></details></div>
   <div class="hero gap">
-    <div class="card"><h3 id="ctitle">Watch it spread</h3>
+    <div class="card"><h3 id="ctitle">Watch it spread</h3><div class="files">Code: src/common/fg.c</div>
       <div id="stage"><canvas id="cv" width="400" height="400"></canvas>
         <div id="hud" hidden><div><small>Step</small><b id="h_step">0</b></div><div><small>Burning</small><b id="h_burning" style="color:#ff8a4c">0</b></div><div><small>Burned</small><b id="h_burned">0%</b></div></div>
         <div id="windmark" hidden><span id="windarrow">&#10148;</span><small id="windmarktxt"></small></div></div>
@@ -168,7 +169,7 @@ canvas{background:#f7f5f2}
         <button type="button" class="sec2" id="save" title="Save this frame as a PNG image">&#11015; PNG</button></div>
       <div class="legend" id="leg1"></div>
     </div>
-    <div class="card"><h3>Weather and fuel</h3>
+    <div class="card"><h3>Weather and fuel</h3><div class="files">Code: src/common/fg.c, src/env/main_env.c</div>
       <div class="dash"><svg id="compassSvg" viewBox="-60 -60 120 120" width="140" height="140"></svg>
         <div><div id="windtxt" style="font-weight:600"></div>
         <div class="sm" style="color:var(--mut);margin-top:2px" id="windtxt2"></div>
@@ -180,7 +181,7 @@ canvas{background:#f7f5f2}
     </div>
   </div>
 
-  <div class="card gap"><h3>A closer look</h3>
+  <div class="card gap"><h3>A closer look</h3><div class="files">Code: src/env/main_env.c, src/common/fg.c</div>
     <div class="grid4">
       <div><canvas id="mFuel" class="click"></canvas><div class="cap"><b>Vegetation (fuel types)</b> &middot; click to set the ignition point<div class="legend" id="leg2"></div></div></div>
       <div><canvas id="mRisk"></canvas><div class="cap"><b>Fire-risk heatmap</b>: mean probability that a burning neighbour ignites each cell under the current weather, fuel and slope (same function as the simulation kernel)<div class="legend"><span><i style="background:#000004"></i>0</span><span><i style="background:#bc3754"></i>medium</span><span><i style="background:#fcffa4"></i>high</span></div></div></div>
@@ -189,28 +190,28 @@ canvas{background:#f7f5f2}
     </div>
   </div>
   <div class="grid2 gap">
-    <div class="card"><h3>Fire statistics per step</h3><canvas id="chart" class="chart" width="900" height="300"></canvas>
+    <div class="card"><h3>Fire statistics per step</h3><div class="files">Code: src/common/fg.c</div><canvas id="chart" class="chart" width="900" height="300"></canvas>
         <div class="legend"><span><i style="background:#ff5a1f"></i>burning cells</span><span><i style="background:#c9a36a"></i>burned cells</span></div></div>
-    <div class="card" id="rankcard"><h3>Per-worker timing (MPI processes)</h3><div id="ranks_t"></div></div>
+    <div class="card" id="rankcard"><h3>Per-worker timing (MPI processes)</h3><div class="files">Code: src/mpi/main_mpi.c</div><div id="ranks_t"></div></div>
   </div>
-  <div class="card" style="margin-top:14px;display:none" id="evcard"><h3>Who needs to leave?</h3>
+  <div class="card" style="margin-top:14px;display:none" id="evcard"><h3>Who needs to leave?</h3><div class="files">Code: src/common/fg_evac.c</div>
     <div class="grid2"><div><canvas id="cvE"></canvas>
       <div class="legend"><span><i style="background:#ffd400"></i>hazard zone (within 300 m of fire)</span><span><i style="background:#4aa3ff"></i>population</span><span><i style="background:#00a2ff;border-radius:50%"></i>shelter</span><span><i style="background:#ff00aa"></i>no route</span></div></div>
       <div><div class="cards" id="evcards"></div><div class="note">Synthetic population and shelters; shortest routes avoid burning cells. An illustrative planning aid, not a validated evacuation model.</div></div></div></div>
 </section>
 
-<section class="pane" id="cmpT"><div class="card"><h3>All implementations on the same scenario</h3>
+<section class="pane" id="cmpT"><div class="card"><h3>All implementations on the same scenario</h3><div class="files">Code: src/sequential/main_seq.c, pthreads/main_pthreads.c, openmp/main_omp.c, mpi/main_mpi.c, hybrid/main_hybrid.c</div>
   <p class="note" style="margin-top:0">Runs sequential, OpenMP (3 schedules), pthreads, MPI (static / dynamic) and hybrid with the parameters on the left (grid, steps, weather, fuel, ignition). All must report the <b>same checksum</b> (identical simulation).</p>
   <div id="cmpbest"></div><div id="cmpout" class="note">Press &ldquo;Compare all implementations&rdquo;.</div></div></section>
 
-<section class="pane" id="ens"><div class="card"><h3>Emergency ensemble (MPI master-worker)</h3>
+<section class="pane" id="ens"><div class="card"><h3>Emergency ensemble (MPI master-worker)</h3><div class="files">Code: src/mpi/main_ensemble.c, src/common/fg_evac.c</div>
   <p class="note" style="margin-top:0">Many wind/seed/horizon scenarios (original model) run in parallel by worker processes; the master hands out tasks. The map shows the percentage of scenarios in which each cell burned.</p>
   <div class="row2" style="max-width:700px"><div><label>Scenarios</label><input id="e_tasks" type="number" value="24" min="4" max="96"></div><div><label>Grid size (each scenario)</label><input id="e_size" type="number" value="192" min="64" max="384" step="32"></div>
   <div><label>Worker processes (+1 master)</label><input id="e_workers" type="number" value="4" min="1" max="7"></div><div><label>Task distribution</label><select id="e_mode"><option value="dynamic">Dynamic (work queue)</option><option value="static">Static blocks</option></select></div></div>
   <button id="erun" style="max-width:300px">&#9654; Run ensemble</button>
   <div id="eout" style="margin-top:14px"></div></div></section>
 
-<section class="pane" id="sys"><div class="card"><h3>System check</h3><div id="sysout" class="note">Checking...</div></div></section>
+<section class="pane" id="sys"><div class="card"><h3>System check</h3><div class="files">Code: ui/server.py (checks that every C program runs)</div><div id="sysout" class="note">Checking...</div></div></section>
 </main></div>
 <script>
 const $=id=>document.getElementById(id);

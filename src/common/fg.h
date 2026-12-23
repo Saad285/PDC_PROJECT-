@@ -2,7 +2,7 @@
  * File   : src/common/fg.h
  * Author : Muhammad Saad Zia (232394)
  *
- * (header file: types and declarations, no function bodies)
+ * (no function bodies in this file)
  * ============================================================ */
 /* =============================================================================
  * fg.h -- FireGrid common core (strict C11)
